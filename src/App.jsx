@@ -113,6 +113,16 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-surface-canvas">
       <Header
         activeSample={activeSample}
+        syncStatus={store.syncStatus}
+        onSync={async () => {
+          const ok = await store.pullFromCloud();
+          showToast(
+            ok
+              ? 'Synchronisation MongoDB Atlas réussie.'
+              : 'Mode local actif (serveur API ou MONGODB_URI non configuré).',
+            ok ? 'success' : 'info'
+          );
+        }}
         onBack={() => setActiveSampleId(null)}
         onOpenNewSample={() => setSampleModalState({ open: true, sample: null })}
         onOpenSettings={() => setSettingsOpen(true)}

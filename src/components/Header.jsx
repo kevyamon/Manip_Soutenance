@@ -1,14 +1,34 @@
 import React from 'react';
-import { FlaskConical, Download, SlidersHorizontal, Plus, ArrowLeft } from 'lucide-react';
+import {
+  FlaskConical,
+  Download,
+  SlidersHorizontal,
+  Plus,
+  ArrowLeft,
+  Cloud,
+  CloudOff,
+  RefreshCw,
+} from 'lucide-react';
 
 export function Header({
   activeSample,
+  syncStatus = 'offline',
+  onSync,
   onBack,
   onOpenNewSample,
   onOpenSettings,
   onExportCsv,
   hasSamples,
 }) {
+  const SyncIcon =
+    syncStatus === 'synced' ? Cloud : syncStatus === 'syncing' ? RefreshCw : CloudOff;
+  const syncTitle =
+    syncStatus === 'synced'
+      ? 'Synchronisé avec MongoDB Atlas (cliquer pour actualiser)'
+      : syncStatus === 'syncing'
+        ? 'Synchronisation en cours...'
+        : 'Mode local hors-ligne (cliquer pour tenter la synchronisation)';
+
   return (
     <header className="sticky top-0 z-30 border-b border-line-subtle bg-surface-card/95 backdrop-blur">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
@@ -29,7 +49,9 @@ export function Header({
           )}
           <div className="min-w-0">
             <h1 className="text-sm sm:text-base font-bold text-ink-primary truncate">
-              {activeSample ? `${activeSample.code} · ${activeSample.name}` : 'UNERCO · Suivi microbiologique'}
+              {activeSample
+                ? `${activeSample.code} · ${activeSample.name}`
+                : 'UNERCO · Suivi microbiologique'}
             </h1>
             <p className="text-[11px] sm:text-xs text-ink-muted truncate">
               {activeSample
@@ -40,6 +62,22 @@ export function Header({
         </div>
 
         <nav aria-label="Actions principales" className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={onSync}
+            title={syncTitle}
+            aria-label={syncTitle}
+            className={`hidden sm:inline-flex items-center gap-1.5 rounded-xl border px-2.5 h-10 text-xs font-semibold transition-colors ${
+              syncStatus === 'synced'
+                ? 'border-labo-200 bg-labo-50 text-labo-700 hover:bg-labo-100'
+                : 'border-line-default bg-surface-card text-ink-muted hover:bg-surface-muted'
+            }`}
+          >
+            <SyncIcon className={`w-3.5 h-3.5 ${syncStatus === 'syncing' ? 'animate-spin' : ''}`} />
+            <span>
+              {syncStatus === 'synced' ? 'Cloud' : syncStatus === 'syncing' ? 'Synchro' : 'Local'}
+            </span>
+          </button>
           <button
             type="button"
             onClick={onExportCsv}
