@@ -1,13 +1,16 @@
 import React from 'react';
 import { Plus, Search, FlaskConical } from 'lucide-react';
 import { StatsStrip } from './StatsStrip.jsx';
+import { NormsReferencePanel } from './NormsReferencePanel.jsx';
 import { SampleCard } from './SampleCard.jsx';
 
 const FILTER_TABS = [
   { id: 'all', label: 'Tous' },
-  { id: 'satisfactory', label: 'Satisfaisants' },
-  { id: 'acceptable', label: 'Acceptables' },
-  { id: 'unsatisfactory', label: 'Non satisfaisants' },
+  { id: 'QMTS', label: 'QMTS' },
+  { id: 'QMS', label: 'QMS' },
+  { id: 'QMA', label: 'QMA' },
+  { id: 'QMNS', label: 'QMNS' },
+  { id: 'AC', label: 'AC' },
   { id: 'pending', label: 'En attente' },
 ];
 
@@ -26,6 +29,7 @@ export function SampleListView({
   return (
     <>
       <StatsStrip samples={allSamples} germsByCode={germsByCode} />
+      <NormsReferencePanel germs={germs} />
 
       <section className="flex flex-col sm:flex-row gap-3 sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-md">

@@ -3,8 +3,8 @@
  * Palette strictement bicolore :
  *   1. Bleu Pasteur (#0F4C5C) — identité principale, structure, protocoles.
  *   2. Vert Émeraude Labo (#1B7F6B) — accent secondaire, conformité, validations.
- * Les surfaces, textes et bordures reposent exclusivement sur des neutres clairs.
- * Aucune couleur hexadécimale ne doit être codée en dur dans les composants.
+ * Les 5 niveaux de qualité (QMTS, QMS, QMA, QMNS, AC) sont hiérarchisés
+ * uniquement par variation de teinte, de saturation et de contraste au sein de ce duo.
  */
 export const themeColors = {
   pasteur: {
@@ -50,15 +50,21 @@ export const themeColors = {
     strong: '#9CB0B7',
   },
   status: {
-    satisfactoryBg: '#EDF7F5',
-    satisfactoryText: '#104E42',
-    satisfactoryBorder: '#72C6B4',
-    acceptableBg: '#EEF5F7',
-    acceptableText: '#0C3D4A',
-    acceptableBorder: '#7FB0BF',
-    unsatisfactoryBg: '#062027',
-    unsatisfactoryText: '#FFFFFF',
-    unsatisfactoryBorder: '#062027',
+    qmtsBg: '#1B7F6B',
+    qmtsText: '#FFFFFF',
+    qmtsBorder: '#156656',
+    qmsBg: '#EDF7F5',
+    qmsText: '#104E42',
+    qmsBorder: '#72C6B4',
+    qmaBg: '#EEF5F7',
+    qmaText: '#0C3D4A',
+    qmaBorder: '#7FB0BF',
+    qmnsBg: '#0F4C5C',
+    qmnsText: '#FFFFFF',
+    qmnsBorder: '#0C3D4A',
+    acBg: '#062027',
+    acText: '#FFFFFF',
+    acBorder: '#062027',
     pendingBg: '#EDF2F4',
     pendingText: '#3D565E',
     pendingBorder: '#CBD6DA',

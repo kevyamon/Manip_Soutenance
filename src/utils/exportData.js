@@ -1,5 +1,6 @@
-import { interpretResult } from './isoCalculator.js';
-import { VERDICT_LABELS } from '../constants/microbiology.js';
+import { interpretResult, computeSampleOverallVerdict } from './isoCalculator.js';
+import { formatScientificUfc } from './formatters.js';
+import { VERDICT_META } from '../constants/microbiology.js';
 
 function escapeCsvCell(value) {
   const text = value === null || value === undefined ? '' : String(value);
@@ -18,7 +19,9 @@ export function exportSamplesToCsv(samples, germs) {
     'Quartier',
     'Date d’achat',
     'Date d’analyse',
+    'Qualité globale échantillon',
     'Germe',
+    'Norme',
     'Milieu de culture',
     'Température (°C)',
     'Mise en étuve',
@@ -28,13 +31,15 @@ export function exportSamplesToCsv(samples, germs) {
     'Colonies comptées',
     'Dilution',
     'Charge (UFC/g)',
-    'Formule appliquée',
-    'Verdict',
+    'Écriture scientifique',
+    'Classe germe',
+    'Condition atteinte',
     'Synthèse d’interprétation',
   ];
 
   const rows = [];
   samples.forEach((sample) => {
+    const overall = computeSampleOverallVerdict(sample.analyses, germsByCode);
     if (sample.analyses.length === 0) {
       rows.push([
         sample.code,
@@ -43,6 +48,8 @@ export function exportSamplesToCsv(samples, germs) {
         sample.neighborhood,
         sample.purchaseDate,
         sample.analysisDate,
+        VERDICT_META[overall]?.shortLabel || overall,
+        '—',
         '—',
         '—',
         '—',
@@ -54,7 +61,8 @@ export function exportSamplesToCsv(samples, germs) {
         '—',
         '—',
         '—',
-        VERDICT_LABELS.pending,
+        VERDICT_META.pending.shortLabel,
+        '—',
         'Aucun germe saisi',
       ]);
       return;
@@ -80,7 +88,9 @@ export function exportSamplesToCsv(samples, germs) {
         sample.neighborhood,
         sample.purchaseDate,
         sample.analysisDate,
+        VERDICT_META[overall]?.shortLabel || overall,
         germ ? `${germ.label} (${germ.code})` : analysis.germCode,
+        germ?.normReference || '—',
         analysis.medium,
         analysis.temperature,
         `${analysis.incubationDate || ''} ${analysis.incubationTime || ''}`.trim(),
@@ -90,8 +100,13 @@ export function exportSamplesToCsv(samples, germs) {
         analysis.result?.totalColonies ?? '—',
         analysis.result?.dilutionLabel || '—',
         germ?.type === 'pathogen' ? '—' : analysis.result?.ufc ?? '—',
-        analysis.result?.formulaUsed || '—',
-        VERDICT_LABELS[interp.verdict],
+        germ?.type === 'pathogen'
+          ? '—'
+          : analysis.result
+            ? formatScientificUfc(analysis.result.ufc)
+            : '—',
+        VERDICT_META[interp.verdict]?.shortLabel || interp.verdict,
+        interp.conditionMet || '—',
         interp.summary,
       ]);
     });
@@ -111,6 +126,7 @@ export function exportBackupToJson(samples, germs) {
     {
       exportedAt: new Date().toISOString(),
       unit: 'IPCI — URECO',
+      reference: 'Dr Kouamé N. Désiré — QMTS / QMS / QMA / QMNS / AC',
       germs,
       samples,
     },

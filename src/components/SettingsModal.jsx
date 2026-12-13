@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { X, RotateCcw, Upload, Download } from 'lucide-react';
+import { getSolidThresholds } from '../utils/isoCalculator.js';
 
 export function SettingsModal({
   open,
@@ -30,7 +31,6 @@ export function SettingsModal({
     const cleaned = draft.map((item) => ({
       ...item,
       thresholdM: item.type === 'pathogen' ? 0 : Math.max(0, Number(item.thresholdM) || 0),
-      thresholdMax: item.type === 'pathogen' ? 0 : Math.max(0, Number(item.thresholdMax) || 0),
       defaultTemp: Number(item.defaultTemp) || 37,
     }));
     onSaveGerms(cleaned);
@@ -68,7 +68,7 @@ export function SettingsModal({
               Critères microbiologiques & sauvegardes
             </h2>
             <p className="text-xs text-ink-muted mt-0.5">
-              Ajustez les seuils m et M selon le référentiel en vigueur à l’URECO (IPCI).
+              En milieu solide, Sat (3m), M (10m) et S (1 000m) sont calculés automatiquement à partir de m.
             </p>
           </div>
           <button
@@ -83,70 +83,40 @@ export function SettingsModal({
 
         <form onSubmit={handleSave} className="space-y-4">
           <div className="space-y-3">
-            {draft.map((germ) => (
-              <div
-                key={germ.code}
-                className="rounded-2xl border border-line-subtle bg-surface-subtle p-4 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2">
+            {draft.map((germ) => {
+              const derived = germ.type === 'quantitative' ? getSolidThresholds(germ) : null;
+              return (
+                <div
+                  key={germ.code}
+                  className="rounded-2xl border border-line-subtle bg-surface-subtle p-4 space-y-3"
+                >
                   <div>
                     <h3 className="text-sm font-bold text-pasteur-700">
                       {germ.label} ({germ.shortLabel})
                     </h3>
                     <p className="text-[11px] text-ink-muted">
                       {germ.type === 'pathogen'
-                        ? 'Germe pathogène — tolérance zéro (absence dans 25 g)'
-                        : 'Plan à 3 classes : ≤ m satisfaisant · m < N ≤ M acceptable · > M non satisfaisant'}
+                        ? 'Plan à 2 classes : Absence = QMTS · Présence = AC (aliment corrompu).'
+                        : 'Plan à 3 classes (milieu solide) : QMTS ≤ m · QMS ≤ 3m · QMA ≤ 10m · QMNS < 1 000m · AC ≥ 1 000m.'}
                     </p>
                   </div>
-                </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
-                  <div className="sm:col-span-2">
-                    <label htmlFor={`norm-${germ.code}`} className="field-label">
-                      Référence (ISO / Codex)
-                    </label>
-                    <input
-                      id={`norm-${germ.code}`}
-                      type="text"
-                      value={germ.normReference}
-                      onChange={(e) => updateField(germ.code, 'normReference', e.target.value)}
-                      className="input-field !min-h-[40px]"
-                    />
-                  </div>
-                  {germ.type === 'quantitative' ? (
-                    <>
-                      <div>
-                        <label htmlFor={`m-${germ.code}`} className="field-label">
-                          Seuil m (UFC/g)
-                        </label>
-                        <input
-                          id={`m-${germ.code}`}
-                          type="number"
-                          min="0"
-                          value={germ.thresholdM}
-                          onChange={(e) => updateField(germ.code, 'thresholdM', e.target.value)}
-                          className="input-field !min-h-[40px] tabular-nums"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor={`max-${germ.code}`} className="field-label">
-                          Seuil M (UFC/g)
-                        </label>
-                        <input
-                          id={`max-${germ.code}`}
-                          type="number"
-                          min="0"
-                          value={germ.thresholdMax}
-                          onChange={(e) => updateField(germ.code, 'thresholdMax', e.target.value)}
-                          className="input-field !min-h-[40px] tabular-nums"
-                        />
-                      </div>
-                    </>
-                  ) : (
-                    <div className="sm:col-span-2">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    <div>
+                      <label htmlFor={`norm-${germ.code}`} className="field-label">
+                        Norme de référence
+                      </label>
+                      <input
+                        id={`norm-${germ.code}`}
+                        type="text"
+                        value={germ.normReference}
+                        onChange={(e) => updateField(germ.code, 'normReference', e.target.value)}
+                        className="input-field !min-h-[40px]"
+                      />
+                    </div>
+                    <div>
                       <label htmlFor={`temp-${germ.code}`} className="field-label">
-                        Température par défaut (°C)
+                        Température (°C)
                       </label>
                       <input
                         id={`temp-${germ.code}`}
@@ -157,10 +127,33 @@ export function SettingsModal({
                         className="input-field !min-h-[40px] tabular-nums"
                       />
                     </div>
+                    {germ.type === 'quantitative' && (
+                      <div>
+                        <label htmlFor={`m-${germ.code}`} className="field-label">
+                          Critère m (UFC/g)
+                        </label>
+                        <input
+                          id={`m-${germ.code}`}
+                          type="number"
+                          min="0"
+                          value={germ.thresholdM}
+                          onChange={(e) => updateField(germ.code, 'thresholdM', e.target.value)}
+                          className="input-field !min-h-[40px] tabular-nums"
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {derived && (
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-mono text-ink-secondary bg-surface-card border border-line-subtle rounded-lg px-3 py-1.5">
+                      <span>3m = {derived.sat.toLocaleString('fr-FR')}</span>
+                      <span>M (10m) = {derived.max.toLocaleString('fr-FR')}</span>
+                      <span>S (1 000m) = {derived.cor.toLocaleString('fr-FR')} UFC/g</span>
+                    </div>
                   )}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="rounded-2xl border border-line-subtle bg-surface-card p-4 flex flex-wrap items-center justify-between gap-2.5">

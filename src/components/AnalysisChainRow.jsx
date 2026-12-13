@@ -9,11 +9,13 @@ import {
   Trash2,
   ClipboardCheck,
   ArrowRight,
+  AlertTriangle,
 } from 'lucide-react';
 import {
   formatDateFr,
   formatTime,
   formatUfc,
+  formatScientificUfc,
   formatDurationHours,
 } from '../utils/formatters.js';
 import { interpretResult } from '../utils/isoCalculator.js';
@@ -40,11 +42,19 @@ export function AnalysisChainRow({
       )
     : null;
 
+  const totalColonies = analysis.result?.totalColonies;
+  const outsideRange =
+    !isPathogen &&
+    hasResult &&
+    analysis.result.isPositive &&
+    totalColonies !== null &&
+    totalColonies !== undefined &&
+    germ.colonyRangeMin &&
+    germ.colonyRangeMax &&
+    (totalColonies < germ.colonyRangeMin || totalColonies > germ.colonyRangeMax);
+
   return (
-    <section
-      aria-label={`Chaîne d’analyse pour ${germ.label}`}
-      className="space-y-3"
-    >
+    <section aria-label={`Chaîne d’analyse pour ${germ.label}`} className="space-y-3">
       <div className="flex items-center justify-between gap-2 px-1">
         <div className="flex items-center gap-2 min-w-0">
           <span className="rounded-lg bg-pasteur-600 text-ink-inverted px-2.5 py-1 text-xs font-bold shrink-0">
@@ -53,9 +63,7 @@ export function AnalysisChainRow({
           <h3 className="text-sm sm:text-base font-bold text-ink-primary truncate">
             {germ.label}
           </h3>
-          <span className="hidden sm:inline text-xs text-ink-muted">
-            · {germ.normReference}
-          </span>
+          <span className="hidden sm:inline text-xs text-ink-muted">· {germ.normReference}</span>
         </div>
         <div className="flex items-center gap-1 shrink-0">
           <button
@@ -86,7 +94,7 @@ export function AnalysisChainRow({
               1 · Protocole
             </span>
             <span className="text-[11px] font-medium text-ink-muted">
-              {isPathogen ? 'Pathogène' : 'Dénombrement'}
+              {isPathogen ? 'Plan à 2 classes' : 'Plan à 3 classes'}
             </span>
           </div>
 
@@ -137,7 +145,7 @@ export function AnalysisChainRow({
           </button>
         </article>
 
-        {/* Carte 2 : Dénombrement / Résultat (créée automatiquement après saisie) */}
+        {/* Carte 2 : Dénombrement / Résultat */}
         {hasResult ? (
           <article className="lab-card p-4 sm:p-5 flex flex-col border-t-4 border-t-labo-500">
             <div className="flex items-center justify-between gap-2 mb-3">
@@ -155,7 +163,7 @@ export function AnalysisChainRow({
                 {isPathogen
                   ? 'Résultat dans 25 g'
                   : analysis.result.isPositive
-                    ? 'Charge calculée (ISO 7218)'
+                    ? 'Écriture scientifique (2 ch. sign.)'
                     : 'Résultat observé'}
               </p>
               <p className="mt-1 text-xl sm:text-2xl font-bold text-pasteur-800 tabular-nums">
@@ -164,9 +172,14 @@ export function AnalysisChainRow({
                     ? 'Présent'
                     : 'Absent'
                   : analysis.result.isPositive
-                    ? formatUfc(analysis.result.ufc)
+                    ? formatScientificUfc(analysis.result.ufc)
                     : 'Négatif'}
               </p>
+              {!isPathogen && analysis.result.isPositive && (
+                <p className="mt-0.5 text-[11px] font-medium text-ink-secondary tabular-nums">
+                  {formatUfc(analysis.result.ufc)}
+                </p>
+              )}
             </div>
 
             <dl className="mt-3.5 space-y-2 text-xs flex-1">
@@ -176,20 +189,23 @@ export function AnalysisChainRow({
                   {formatDateFr(analysis.result.readingDate)} à {formatTime(analysis.result.readingTime)}
                 </dd>
               </div>
-              {!isPathogen && analysis.result.isPositive && analysis.result.totalColonies !== null && (
+              {!isPathogen && analysis.result.isPositive && totalColonies !== null && (
                 <div className="flex items-center justify-between gap-2">
                   <dt className="text-ink-muted">Colonies comptées</dt>
                   <dd className="font-semibold text-ink-primary tabular-nums">
-                    {analysis.result.totalColonies} ({analysis.result.dilutionLabel})
+                    {totalColonies} ({analysis.result.dilutionLabel})
                   </dd>
                 </div>
               )}
               <div className="rounded-lg bg-surface-subtle border border-line-subtle px-2.5 py-2 font-mono text-[11px] text-ink-secondary leading-relaxed">
                 {analysis.result.formulaUsed}
               </div>
-              {analysis.result.readingNotes && (
-                <p className="text-[11px] text-ink-secondary leading-relaxed">
-                  {analysis.result.readingNotes}
+              {outsideRange && (
+                <p className="flex items-start gap-1.5 text-[11px] text-pasteur-800 bg-pasteur-50 border border-pasteur-200 rounded-lg px-2.5 py-1.5">
+                  <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <span>
+                    Comptage hors plage significative ({germ.colonyRangeMin}–{germ.colonyRangeMax} colonies).
+                  </span>
                 </p>
               )}
             </dl>
@@ -206,7 +222,7 @@ export function AnalysisChainRow({
           </div>
         )}
 
-        {/* Carte 3 : Interprétation & Synthèse (créée automatiquement devant le comptage) */}
+        {/* Carte 3 : Interprétation & Synthèse */}
         {hasResult && interpretation ? (
           <article className="lab-card p-4 sm:p-5 flex flex-col border-t-4 border-t-pasteur-800 bg-pasteur-50/40">
             <div className="flex items-center justify-between gap-2 mb-3">
@@ -217,14 +233,15 @@ export function AnalysisChainRow({
               <VerdictBadge verdict={interpretation.verdict} />
             </div>
 
-            <h4 className="text-sm font-bold text-ink-primary">
-              {interpretation.title}
-            </h4>
-            <p className="mt-1.5 text-xs text-ink-secondary leading-relaxed">
+            <h4 className="text-sm font-bold text-ink-primary">{interpretation.title}</h4>
+            <p className="mt-1 text-[11px] font-mono text-pasteur-700 bg-surface-card border border-pasteur-200 rounded-lg px-2 py-1">
+              Condition : {interpretation.conditionMet}
+            </p>
+            <p className="mt-2 text-xs text-ink-secondary leading-relaxed">
               {interpretation.summary}
             </p>
 
-            <div className="mt-3 rounded-xl bg-surface-card border border-line-subtle p-3 space-y-1.5 text-[11px]">
+            <div className="mt-3 rounded-xl bg-surface-card border border-line-subtle p-3 space-y-1 text-[11px]">
               <p className="font-semibold uppercase tracking-wide text-pasteur-700">
                 Synthèse & recommandation
               </p>
@@ -233,10 +250,12 @@ export function AnalysisChainRow({
               </p>
             </div>
 
-            {!isPathogen && (
-              <div className="mt-auto pt-3 flex items-center justify-between text-[11px] text-ink-muted tabular-nums">
-                <span>Seuil m : {Number(germ.thresholdM).toLocaleString('fr-FR')} UFC/g</span>
-                <span>Seuil M : {Number(germ.thresholdMax).toLocaleString('fr-FR')} UFC/g</span>
+            {interpretation.thresholds && (
+              <div className="mt-auto pt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] text-ink-muted tabular-nums">
+                <span>m : {interpretation.thresholds.m.toLocaleString('fr-FR')}</span>
+                <span>3m : {interpretation.thresholds.sat.toLocaleString('fr-FR')}</span>
+                <span>M (10m) : {interpretation.thresholds.max.toLocaleString('fr-FR')}</span>
+                <span>S (1 000m) : {interpretation.thresholds.cor.toLocaleString('fr-FR')}</span>
               </div>
             )}
           </article>
@@ -247,7 +266,7 @@ export function AnalysisChainRow({
               Carte d’interprétation & synthèse
             </p>
             <p className="text-[11px] text-ink-muted max-w-[240px] leading-relaxed">
-              La conformité vis-à-vis des seuils ISO / Codex et la synthèse pour le rapport s’afficheront ici.
+              La classe (QMTS, QMS, QMA, QMNS ou AC) et la synthèse pour le rapport s’afficheront ici.
             </p>
           </div>
         )}

@@ -4,6 +4,14 @@ import { formatDateFr } from '../utils/formatters.js';
 import { computeSampleOverallVerdict, interpretResult } from '../utils/isoCalculator.js';
 import { VerdictBadge } from './Badge.jsx';
 
+const CHIP_CLASS_BY_VERDICT = {
+  QMTS: 'bg-status-qmtsBg text-status-qmtsText border-status-qmtsBorder',
+  QMS: 'bg-status-qmsBg text-status-qmsText border-status-qmsBorder',
+  QMA: 'bg-status-qmaBg text-status-qmaText border-status-qmaBorder',
+  QMNS: 'bg-status-qmnsBg text-status-qmnsText border-status-qmnsBorder',
+  AC: 'bg-status-acBg text-status-acText border-status-acBorder',
+};
+
 export function SampleCard({ sample, germs, germsByCode, onSelect }) {
   const overallVerdict = computeSampleOverallVerdict(sample.analyses, germsByCode);
   const completedCount = sample.analyses.filter((a) => Boolean(a.result)).length;
@@ -61,13 +69,7 @@ export function SampleCard({ sample, germs, germsByCode, onSelect }) {
                 chipClass = 'bg-pasteur-50 text-pasteur-700 border-pasteur-200';
               } else if (found?.result) {
                 const { verdict } = interpretResult(germ, found.result);
-                if (verdict === 'satisfactory') {
-                  chipClass = 'bg-status-satisfactoryBg text-status-satisfactoryText border-status-satisfactoryBorder';
-                } else if (verdict === 'acceptable') {
-                  chipClass = 'bg-status-acceptableBg text-status-acceptableText border-status-acceptableBorder';
-                } else {
-                  chipClass = 'bg-status-unsatisfactoryBg text-status-unsatisfactoryText border-status-unsatisfactoryBorder';
-                }
+                chipClass = CHIP_CLASS_BY_VERDICT[verdict] || chipClass;
               }
               return (
                 <span

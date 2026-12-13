@@ -172,9 +172,14 @@ export function IsoCountSection({
               {computed.formulaUsed}
             </p>
           </div>
-          <span className="text-base font-bold text-pasteur-700 tabular-nums shrink-0">
-            {formatUfc(computed.ufc)}
-          </span>
+          <div className="text-right shrink-0">
+            <span className="block text-base font-bold text-pasteur-700 tabular-nums">
+              {computed.scientificUfc}
+            </span>
+            <span className="block text-[10px] font-medium text-ink-muted tabular-nums">
+              {formatUfc(computed.ufc)}
+            </span>
+          </div>
         </div>
       )}
     </div>

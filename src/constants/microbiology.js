@@ -18,8 +18,10 @@ export const COMMUNES_ABIDJAN = [
 
 /**
  * Paramètres microbiologiques suivis à l'URECO (IPCI) pour les chips de banane plantain.
- * Les seuils m et M sont pré-chargés à titre de référence (produits végétaux secs / prêts à consommer)
- * et restent intégralement modifiables depuis l'écran Paramètres selon le référentiel exact de l'unité.
+ * Références issues de : Dr KOUAME N. Désiré, Méthodologie d'analyse microbiologique
+ * (ISO 4832, ISO 15213, ISO 6579, plan à 3 classes en milieu solide :
+ *  Sat = 3m, M = 10m, S = 1 000m ; plan à 2 classes pour Salmonella dans 25 g).
+ * Tous les critères m sont modifiables depuis l'écran Paramètres.
  */
 export const DEFAULT_GERMS = [
   {
@@ -27,65 +29,107 @@ export const DEFAULT_GERMS = [
     label: 'Coliformes totaux',
     shortLabel: 'CT',
     type: 'quantitative',
-    defaultMedium: 'VRBL (Gélose au cristal violet, rouge neutre, bile et lactose)',
+    defaultMedium: 'VRBL (Gélose lactosée biliée au cristal violet et au rouge neutre)',
     defaultTemp: 30,
     defaultIncubationHours: 24,
     normReference: 'ISO 4832',
     unit: 'UFC/g',
-    thresholdM: 100,
-    thresholdMax: 1000,
-    objective: 'Indicateur d’hygiène générale du procédé et de contamination post-friture.',
+    thresholdM: 1000,
+    colonyRangeMin: 15,
+    colonyRangeMax: 150,
+    objective: 'Indicateur d’hygiène générale du procédé et de contamination indirecte post-cuisson.',
   },
   {
     code: 'CTH',
     label: 'Coliformes thermotolérants',
     shortLabel: 'CTH',
     type: 'quantitative',
-    defaultMedium: 'VRBL (incubation sélective)',
+    defaultMedium: 'VRBL (double couche, incubation sélective)',
     defaultTemp: 44,
     defaultIncubationHours: 24,
-    normReference: 'ISO 4832 / NF V08-060',
+    normReference: 'ISO 4832',
     unit: 'UFC/g',
     thresholdM: 10,
-    thresholdMax: 100,
-    objective: 'Indicateur de contamination fécale récente et de défaut d’hygiène manipulatoire.',
+    colonyRangeMin: 15,
+    colonyRangeMax: 150,
+    objective: 'Témoin de contamination fécale récente et d’insuffisance d’hygiène des manipulations.',
   },
   {
     code: 'ASR',
     label: 'Anaérobies Sulfito-Réducteurs',
     shortLabel: 'ASR',
     type: 'quantitative',
-    defaultMedium: 'TSC (Tryptose Sulfite Cyclosérine)',
-    defaultTemp: 37,
+    defaultMedium: 'TSN (Tryptone Sulfite Néomycine) ou TSC',
+    defaultTemp: 46,
     defaultIncubationHours: 24,
     normReference: 'ISO 15213',
     unit: 'UFC/g',
-    thresholdM: 10,
-    thresholdMax: 100,
-    objective: 'Indicateur de bactéries sporulées potentiellement toxinogènes et de maîtrise thermique.',
+    thresholdM: 30,
+    colonyRangeMin: 15,
+    colonyRangeMax: 150,
+    objective: 'Indicateur de bactéries sporulées (ex. Clostridium perfringens) et de maîtrise thermique.',
   },
   {
     code: 'SALM',
     label: 'Salmonella',
     shortLabel: 'Salmonella',
     type: 'pathogen',
-    defaultMedium: 'EPT → RVS / MKTTn → Hektoen / XLD',
+    defaultMedium: 'EPT → RV10S → Hektoen / SS',
     defaultTemp: 37,
     defaultIncubationHours: 24,
-    normReference: 'ISO 6579-1',
+    normReference: 'ISO 6579',
     unit: 'dans 25 g',
     thresholdM: 0,
-    thresholdMax: 0,
-    objective: 'Germe pathogène majeur soumis à une tolérance zéro (absence exigée dans 25 g).',
+    colonyRangeMin: null,
+    colonyRangeMax: null,
+    objective: 'Germe pathogène soumis à un plan à 2 classes : tolérance zéro (absence dans 25 g).',
   },
 ];
 
-export const VERDICT_LABELS = {
-  satisfactory: 'Satisfaisant',
-  acceptable: 'Acceptable',
-  unsatisfactory: 'Non satisfaisant',
-  pending: 'En attente de lecture',
+export const VERDICT_CODES = ['QMTS', 'QMS', 'QMA', 'QMNS', 'AC', 'pending'];
+
+export const VERDICT_META = {
+  QMTS: {
+    code: 'QMTS',
+    shortLabel: 'QMTS',
+    label: 'Qualité microbiologique très satisfaisante',
+    condition: 'Tous les dénombrements ≤ m et absence de Salmonella dans 25 g.',
+  },
+  QMS: {
+    code: 'QMS',
+    shortLabel: 'QMS',
+    label: 'Qualité microbiologique satisfaisante',
+    condition: 'Dénombrements ≤ 3m (milieu solide) et absence de Salmonella dans 25 g.',
+  },
+  QMA: {
+    code: 'QMA',
+    shortLabel: 'QMA',
+    label: 'Qualité microbiologique acceptable',
+    condition: '1 résultat dans ]3m ; 10m] (milieu solide), absence de Salmonella (plan n=5, c=2).',
+  },
+  QMNS: {
+    code: 'QMNS',
+    shortLabel: 'QMNS',
+    label: 'Qualité microbiologique non satisfaisante',
+    condition: 'Plusieurs résultats dans ]3m ; 10m] ou ≥ 1 résultat > M (10m) et < S (1 000m).',
+  },
+  AC: {
+    code: 'AC',
+    shortLabel: 'AC',
+    label: 'Aliment corrompu',
+    condition: 'Présence de Salmonella dans 25 g ou résultat ≥ S (1 000m) ou > 2 résultats QMNS.',
+  },
+  pending: {
+    code: 'pending',
+    shortLabel: 'En attente',
+    label: 'En attente de lecture',
+    condition: 'Lecture non encore enregistrée après sortie d’étuve.',
+  },
 };
+
+export const VERDICT_LABELS = Object.fromEntries(
+  Object.entries(VERDICT_META).map(([key, val]) => [key, val.shortLabel])
+);
 
 export const DILUTION_PRESETS = [
   { label: '10⁰ (pur)', value: 1 },
@@ -95,3 +139,9 @@ export const DILUTION_PRESETS = [
   { label: '10⁻⁴', value: 0.0001 },
   { label: '10⁻⁵', value: 0.00001 },
 ];
+
+export const MULTIPLIERS_SOLID = {
+  SAT: 3,
+  MAX: 10,
+  COR: 1000,
+};

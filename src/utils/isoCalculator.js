@@ -1,22 +1,35 @@
-/**
- * Moteur de calcul microbiologique conforme à la norme ISO 7218
- * et moteur d'interprétation selon un plan à 3 classes (quantitatif)
- * ou 2 classes (pathogène : Salmonella dans 25 g).
- */
+import { MULTIPLIERS_SOLID, VERDICT_META } from '../constants/microbiology.js';
+import { formatScientificUfc, toSuperscript } from './formatters.js';
 
-const roundUfc = (value) => {
-  if (!Number.isFinite(value) || value < 0) return 0;
-  if (value === 0) return 0;
+const roundTwoSigFigs = (value) => {
+  if (!Number.isFinite(value) || value <= 0) return 0;
   if (value < 10) return Math.round(value * 10) / 10;
-  return Math.round(value);
+  const exp = Math.floor(Math.log10(value));
+  const factor = 10 ** (exp - 1);
+  return Math.round(value / factor) * factor;
 };
 
 /**
- * Calcule N (UFC/g) à partir des colonies comptées sur boîtes de Petri.
- * Formule ISO 7218 : N = sum(C) / (V × (n1 + 0,1 × n2) × d)
+ * Retourne les 4 seuils dérivés pour un germe quantitatif en milieu solide :
+ * m (critère), Sat = 3m, M = 10m, S = 1 000m.
+ */
+export function getSolidThresholds(germ) {
+  const m = Math.max(0, Number(germ?.thresholdM) || 0);
+  return {
+    m,
+    sat: m * MULTIPLIERS_SOLID.SAT,
+    max: m * MULTIPLIERS_SOLID.MAX,
+    cor: m * MULTIPLIERS_SOLID.COR,
+  };
+}
+
+/**
+ * Calcule N (UFC/g) selon la norme ISO 7218 :
+ *   N = sum(C) / ((n1 + 0,1 × n2) × V × d)
+ * Rend le résultat arrondi à 2 chiffres significatifs.
  */
 export function calculateIsoUfc({
-  mode = 'single',
+  mode = 'colonies',
   coloniesD1 = 0,
   coloniesD1b = '',
   coloniesD2 = '',
@@ -26,14 +39,16 @@ export function calculateIsoUfc({
   directUfc = 0,
 }) {
   if (mode === 'direct') {
-    const parsedDirect = Number(directUfc);
-    const safeValue = Number.isFinite(parsedDirect) && parsedDirect >= 0 ? parsedDirect : 0;
+    const parsed = Number(directUfc);
+    const safe = Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+    const rounded = roundTwoSigFigs(safe);
     return {
-      ufc: roundUfc(safeValue),
+      ufc: rounded,
+      scientificUfc: formatScientificUfc(rounded),
       formulaUsed: 'Saisie directe du dénombrement en UFC/g',
       totalColonies: null,
       dilutionLabel: '—',
-      isBelowDetection: safeValue === 0,
+      isBelowDetection: safe === 0,
     };
   }
 
@@ -52,24 +67,24 @@ export function calculateIsoUfc({
 
   const n1 = d1List.length || 1;
   const n2 = d2List.length;
-  const sumC1 = d1List.reduce((acc, item) => acc + item, 0);
-  const sumC2 = d2List.reduce((acc, item) => acc + item, 0);
-  const totalColonies = sumC1 + sumC2;
+  const totalColonies =
+    d1List.reduce((acc, item) => acc + item, 0) +
+    d2List.reduce((acc, item) => acc + item, 0);
 
-  const denominator = v * (n1 + 0.1 * n2) * d;
+  const denominator = (n1 + 0.1 * n2) * v * d;
   const rawUfc = denominator > 0 ? totalColonies / denominator : 0;
-  const ufc = roundUfc(rawUfc);
+  const ufc = roundTwoSigFigs(rawUfc);
 
   const exponent = Math.round(Math.log10(d));
   const dilutionLabel = exponent === 0 ? '10⁰' : `10${toSuperscript(exponent)}`;
-
   const formulaUsed =
     n2 > 0
-      ? `ISO 7218 : ${totalColonies} / (${v} × (${n1} + 0,1 × ${n2}) × ${dilutionLabel})`
-      : `ISO 7218 : ${totalColonies} / (${v} × ${n1} × ${dilutionLabel})`;
+      ? `N = ${totalColonies} / ((${n1} + 0,1 × ${n2}) × ${v} × ${dilutionLabel})`
+      : `N = ${totalColonies} / (${n1} × ${v} × ${dilutionLabel})`;
 
   return {
     ufc,
+    scientificUfc: formatScientificUfc(ufc),
     formulaUsed,
     totalColonies,
     dilutionLabel,
@@ -77,104 +92,126 @@ export function calculateIsoUfc({
   };
 }
 
-function toSuperscript(num) {
-  const map = {
-    '-': '⁻',
-    0: '⁰',
-    1: '¹',
-    2: '²',
-    3: '³',
-    4: '⁴',
-    5: '⁵',
-    6: '⁶',
-    7: '⁷',
-    8: '⁸',
-    9: '⁹',
-  };
-  return String(num)
-    .split('')
-    .map((char) => map[char] || char)
-    .join('');
-}
-
 /**
- * Interprète un résultat microbiologique pour un germe donné
- * et génère une synthèse prête pour le rapport de stage.
+ * Interprète un résultat microbiologique selon la méthodologie Dr KOUAME N. Désiré :
+ *  - Plan à 2 classes (Salmonella) : Absence -> QMTS | Présence -> AC (aliment corrompu).
+ *  - Plan à 3 classes en milieu solide (CT, CTH, ASR) :
+ *      N ≤ m          -> QMTS
+ *      m < N ≤ 3m     -> QMS
+ *      3m < N ≤ 10m   -> QMA (M = 10m)
+ *      10m < N < S    -> QMNS
+ *      N ≥ S (1 000m) -> AC (aliment corrompu)
  */
 export function interpretResult(germ, result) {
   if (!germ || !result) {
     return {
       verdict: 'pending',
-      title: 'En attente de lecture',
+      title: VERDICT_META.pending.label,
       summary: 'Saisissez la lecture après sortie d’étuve pour générer l’interprétation.',
       recommendation: 'Conservez l’échantillon et vérifiez le temps d’incubation réglementaire.',
-      ratioToM: null,
+      conditionMet: VERDICT_META.pending.condition,
+      thresholds: germ?.type === 'quantitative' ? getSolidThresholds(germ) : null,
     };
   }
 
   if (germ.type === 'pathogen') {
     if (result.isPositive) {
       return {
-        verdict: 'unsatisfactory',
-        title: 'Qualité non satisfaisante',
-        summary: `Présence confirmée de ${germ.label} dans 25 g. Ce résultat enfreint le critère de sécurité alimentaire (absence exigée selon ${germ.normReference}).`,
+        verdict: 'AC',
+        title: VERDICT_META.AC.label,
+        summary: `Présence confirmée de ${germ.label} dans 25 g (${germ.normReference}). Critère impératif violé : selon le plan à 2 classes, un seul germe pathogène rend le produit impropre à la consommation.`,
         recommendation:
-          'Produit impropre à la consommation : signaler une non-conformité critique (risque de toxi-infection alimentaire) et revoir l’hygiène post-cuisson et le conditionnement.',
-        ratioToM: null,
+          'Rejet immédiat du lot (aliment corrompu, risque de TIAC). Documenter la commune, le point de vente et les conditions de conditionnement.',
+        conditionMet: 'Présence de Salmonella dans 25 g (plan à 2 classes)',
+        thresholds: null,
       };
     }
 
     return {
-      verdict: 'satisfactory',
-      title: 'Qualité satisfaisante',
-      summary: `Absence de ${germ.label} dans 25 g. L’échantillon est conforme au critère de sécurité alimentaire (${germ.normReference}).`,
+      verdict: 'QMTS',
+      title: VERDICT_META.QMTS.label,
+      summary: `Absence de ${germ.label} dans 25 g. L’échantillon satisfait au critère de sécurité alimentaire impératif (${germ.normReference}).`,
       recommendation:
-        'Maintenir les bonnes pratiques d’hygiène (BPH) et de fabrication (BPF) lors de la manipulation et de l’ensachage.',
-      ratioToM: null,
+        'Maintenir les bonnes pratiques d’hygiène (BPH) et la protection contre les contaminations croisées après cuisson.',
+      conditionMet: 'Absence de Salmonella dans 25 g',
+      thresholds: null,
     };
   }
 
-  const m = Number(germ.thresholdM) || 0;
-  const max = Number(germ.thresholdMax) || m;
+  const thresholds = getSolidThresholds(germ);
+  const { m, sat, max, cor } = thresholds;
   const ufc = result.isPositive ? Number(result.ufc) || 0 : 0;
+  const valueText = result.isPositive
+    ? `${formatScientificUfc(ufc)} (${ufc.toLocaleString('fr-FR')} UFC/g)`
+    : 'absence / inférieur au seuil de détection';
 
   if (!result.isPositive || ufc <= m) {
-    const valueText = result.isPositive
-      ? `${ufc.toLocaleString('fr-FR')} UFC/g`
-      : 'absence / inférieur au seuil de détection';
     return {
-      verdict: 'satisfactory',
-      title: 'Qualité satisfaisante',
-      summary: `La charge en ${germ.label} (${valueText}) est inférieure ou égale au seuil m (${m.toLocaleString('fr-FR')} UFC/g) selon le référentiel ${germ.normReference}.`,
-      recommendation:
-        'Niveau d’hygiène maîtrisé pour ce paramètre. Aucune dérive microbiologique détectée sur cette boîte.',
-      ratioToM: m > 0 ? Math.round((ufc / m) * 100) / 100 : 0,
+      verdict: 'QMTS',
+      title: VERDICT_META.QMTS.label,
+      summary: `La charge en ${germ.label} (${valueText}) est inférieure ou égale au critère m (${m.toLocaleString('fr-FR')} UFC/g) selon ${germ.normReference}.`,
+      recommendation: 'Hygiène maîtrisée pour ce paramètre. Aucune action corrective requise.',
+      conditionMet: `N ≤ m (≤ ${m.toLocaleString('fr-FR')} UFC/g)`,
+      thresholds,
+    };
+  }
+
+  if (ufc <= sat) {
+    return {
+      verdict: 'QMS',
+      title: VERDICT_META.QMS.label,
+      summary: `La charge en ${germ.label} (${valueText}) se situe entre m (${m.toLocaleString('fr-FR')}) et 3m (${sat.toLocaleString('fr-FR')} UFC/g) en milieu solide.`,
+      recommendation: 'Qualité satisfaisante. Surveiller la constance des pratiques d’ensachage et de conservation.',
+      conditionMet: `m < N ≤ 3m (${sat.toLocaleString('fr-FR')} UFC/g)`,
+      thresholds,
     };
   }
 
   if (ufc <= max) {
     return {
-      verdict: 'acceptable',
-      title: 'Qualité acceptable',
-      summary: `La charge en ${germ.label} (${ufc.toLocaleString('fr-FR')} UFC/g) se situe entre m (${m.toLocaleString('fr-FR')} UFC/g) et M (${max.toLocaleString('fr-FR')} UFC/g). Résultat toléré sous réserve de suivi.`,
+      verdict: 'QMA',
+      title: VERDICT_META.QMA.label,
+      summary: `La charge en ${germ.label} (${valueText}) se situe entre 3m (${sat.toLocaleString('fr-FR')}) et M = 10m (${max.toLocaleString('fr-FR')} UFC/g). Zone de tolérance du plan à 3 classes.`,
       recommendation:
-        'Vérifier les conditions de stockage, d’étanchéité du sachet et la salubrité des surfaces au point de vente.',
-      ratioToM: m > 0 ? Math.round((ufc / m) * 100) / 100 : null,
+        'Qualité acceptable mais vigilance requise : contrôler l’étanchéité des sachets et l’hygiène des manipulateurs.',
+      conditionMet: `3m < N ≤ M (${max.toLocaleString('fr-FR')} UFC/g)`,
+      thresholds,
+    };
+  }
+
+  if (ufc < cor) {
+    return {
+      verdict: 'QMNS',
+      title: VERDICT_META.QMNS.label,
+      summary: `La charge en ${germ.label} (${valueText}) dépasse le seuil maximal d’acceptabilité M = 10m (${max.toLocaleString('fr-FR')} UFC/g) tout en restant inférieure à S (${cor.toLocaleString('fr-FR')} UFC/g).`,
+      recommendation:
+        'Défaillance d’hygiène du procédé à analyser dans le rapport : identifier la source probable de contamination post-friture.',
+      conditionMet: `M < N < S (${max.toLocaleString('fr-FR')} à ${cor.toLocaleString('fr-FR')} UFC/g)`,
+      thresholds,
     };
   }
 
   return {
-    verdict: 'unsatisfactory',
-    title: 'Qualité non satisfaisante',
-    summary: `La charge en ${germ.label} (${ufc.toLocaleString('fr-FR')} UFC/g) dépasse strictement le seuil critique M (${max.toLocaleString('fr-FR')} UFC/g) défini pour ${germ.label}.`,
+    verdict: 'AC',
+    title: VERDICT_META.AC.label,
+    summary: `La charge en ${germ.label} (${valueText}) atteint ou dépasse la limite de corruption S = 1 000m (${cor.toLocaleString('fr-FR')} UFC/g).`,
     recommendation:
-      'Dépassement significatif à documenter dans le rapport : identifier la source probable (hygiène du vendeur, humidité, rupture d’étanchéité) et comparer aux autres échantillons de la même commune.',
-    ratioToM: max > 0 ? Math.round((ufc / max) * 100) / 100 : null,
+      'Produit classé aliment corrompu (impropre à la consommation). Mettre en évidence ce dépassement critique dans la synthèse URECO.',
+    conditionMet: `N ≥ S (≥ ${cor.toLocaleString('fr-FR')} UFC/g)`,
+    thresholds,
   };
 }
 
 /**
- * Détermine le verdict global d'un échantillon à partir de l'ensemble de ses germes analysés.
+ * Conclusion globale pour un échantillon ("Le pire des résultats prédomine"),
+ * suivant les règles de Dr KOUAME N. Désiré (pages 221-222) :
+ *  - ≥ 1 AC -> AC
+ *  - > 2 QMNS -> AC
+ *  - ≥ 1 QMNS -> QMNS
+ *  - ≥ 2 QMA -> QMNS
+ *  - 1 QMA -> QMA
+ *  - ≥ 1 QMS -> QMS
+ *  - Tous QMTS -> QMTS
  */
 export function computeSampleOverallVerdict(analyses, germsByCode) {
   const withResults = analyses.filter((item) => item.result !== null && item.result !== undefined);
@@ -184,7 +221,13 @@ export function computeSampleOverallVerdict(analyses, germsByCode) {
     interpretResult(germsByCode[item.germCode], item.result).verdict
   );
 
-  if (verdicts.includes('unsatisfactory')) return 'unsatisfactory';
-  if (verdicts.includes('acceptable')) return 'acceptable';
-  return 'satisfactory';
+  const count = (code) => verdicts.filter((v) => v === code).length;
+
+  if (count('AC') >= 1) return 'AC';
+  if (count('QMNS') > 2) return 'AC';
+  if (count('QMNS') >= 1) return 'QMNS';
+  if (count('QMA') >= 2) return 'QMNS';
+  if (count('QMA') === 1) return 'QMA';
+  if (count('QMS') >= 1) return 'QMS';
+  return 'QMTS';
 }
