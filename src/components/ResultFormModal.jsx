@@ -4,6 +4,7 @@ import { calculateIsoUfc, interpretResult } from '../utils/isoCalculator.js';
 import { getTodayIso, getCurrentTime } from '../utils/formatters.js';
 import { VerdictBadge } from './Badge.jsx';
 import { IsoCountSection } from './IsoCountSection.jsx';
+import { DatePicker } from './DatePicker.jsx';
 
 export function ResultFormModal({ open, germ, analysis, onSave, onClose }) {
   const isPathogen = germ?.type === 'pathogen';
@@ -125,19 +126,13 @@ export function ResultFormModal({ open, germ, analysis, onSave, onClose }) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="reading-date" className="field-label">
-                Jour de sortie d’étuve
-              </label>
-              <input
-                id="reading-date"
-                type="date"
-                value={readingDate}
-                onChange={(e) => setReadingDate(e.target.value)}
-                className="input-field"
-                required
-              />
-            </div>
+            <DatePicker
+              id="reading-date"
+              label="Jour de sortie d’étuve"
+              value={readingDate}
+              onChange={setReadingDate}
+              required
+            />
             <div>
               <label htmlFor="reading-time" className="field-label">
                 Heure de lecture

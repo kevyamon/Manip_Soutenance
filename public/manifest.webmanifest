@@ -1,7 +1,7 @@
 {
-  "name": "URECO · Suivi microbiologique",
-  "short_name": "URECO Lab",
-  "description": "Outil hors-ligne de suivi des 15 échantillons de chips de banane plantain — IPCI / URECO",
+  "name": "UNERCO · Suivi microbiologique",
+  "short_name": "UNERCO Lab",
+  "description": "Outil hors-ligne de suivi des 15 échantillons de chips de banane plantain — IPCI / UNERCO",
   "lang": "fr",
   "start_url": "/",
   "display": "standalone",

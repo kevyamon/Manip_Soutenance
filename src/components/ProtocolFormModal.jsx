@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { getTodayIso, getCurrentTime } from '../utils/formatters.js';
+import { DatePicker } from './DatePicker.jsx';
 
 export function ProtocolFormModal({
   open,
@@ -154,18 +155,13 @@ export function ProtocolFormModal({
                 className="input-field tabular-nums"
               />
             </div>
-            <div>
-              <label htmlFor="protocol-date" className="field-label">
-                Jour d’analyse
-              </label>
-              <input
-                id="protocol-date"
-                type="date"
-                value={incubationDate}
-                onChange={(e) => setIncubationDate(e.target.value)}
-                className="input-field"
-              />
-            </div>
+            <DatePicker
+              id="protocol-date"
+              label="Jour d’analyse"
+              value={incubationDate}
+              onChange={setIncubationDate}
+              required
+            />
             <div>
               <label htmlFor="protocol-time" className="field-label">
                 Heure de mise en étuve

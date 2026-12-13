@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { COMMUNES_ABIDJAN } from '../constants/microbiology.js';
 import { getTodayIso } from '../utils/formatters.js';
+import { DatePicker } from './DatePicker.jsx';
 
 export function SampleFormModal({ open, initialSample, nextCodeHint, onSave, onClose }) {
   const [code, setCode] = useState('');
@@ -151,30 +152,20 @@ export function SampleFormModal({ open, initialSample, nextCodeHint, onSave, onC
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="sample-purchase-date" className="field-label">
-                Date d’achat
-              </label>
-              <input
-                id="sample-purchase-date"
-                type="date"
-                value={purchaseDate}
-                onChange={(e) => setPurchaseDate(e.target.value)}
-                className="input-field"
-              />
-            </div>
-            <div>
-              <label htmlFor="sample-analysis-date" className="field-label">
-                Date d’analyse
-              </label>
-              <input
-                id="sample-analysis-date"
-                type="date"
-                value={analysisDate}
-                onChange={(e) => setAnalysisDate(e.target.value)}
-                className="input-field"
-              />
-            </div>
+            <DatePicker
+              id="sample-purchase-date"
+              label="Date d’achat"
+              value={purchaseDate}
+              onChange={setPurchaseDate}
+              required
+            />
+            <DatePicker
+              id="sample-analysis-date"
+              label="Date d’analyse"
+              value={analysisDate}
+              onChange={setAnalysisDate}
+              required
+            />
           </div>
 
           <div>

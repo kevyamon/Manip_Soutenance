@@ -1,9 +1,9 @@
 {
-  "name": "ureco-suivi-chips",
+  "name": "unerco-suivi-chips",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Application PWA de suivi microbiologique des échantillons de chips de banane plantain — IPCI / URECO",
+  "description": "Application PWA de suivi microbiologique des échantillons de chips de banane plantain — IPCI / UNERCO",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

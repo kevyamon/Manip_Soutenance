@@ -1,12 +1,20 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { DEFAULT_GERMS } from '../constants/microbiology.js';
 
-const STORAGE_KEY_SAMPLES = 'ureco_chips_samples_v1';
-const STORAGE_KEY_GERMS = 'ureco_chips_germs_v1';
+const STORAGE_KEY_SAMPLES = 'unerco_chips_samples_v1';
+const STORAGE_KEY_GERMS = 'unerco_chips_germs_v1';
+const LEGACY_KEY_SAMPLES = 'ureco_chips_samples_v1';
+const LEGACY_KEY_GERMS = 'ureco_chips_germs_v1';
 
-function loadJson(key, fallback) {
+function loadJson(key, fallback, legacyKey = null) {
   try {
-    const raw = window.localStorage.getItem(key);
+    let raw = window.localStorage.getItem(key);
+    if (!raw && legacyKey) {
+      raw = window.localStorage.getItem(legacyKey);
+      if (raw) {
+        window.localStorage.setItem(key, raw);
+      }
+    }
     if (!raw) return fallback;
     const parsed = JSON.parse(raw);
     return parsed ?? fallback;
@@ -31,9 +39,11 @@ function formatSampleCode(samples) {
 }
 
 export function useLabStore() {
-  const [samples, setSamples] = useState(() => loadJson(STORAGE_KEY_SAMPLES, []));
+  const [samples, setSamples] = useState(() =>
+    loadJson(STORAGE_KEY_SAMPLES, [], LEGACY_KEY_SAMPLES)
+  );
   const [germs, setGerms] = useState(() => {
-    const saved = loadJson(STORAGE_KEY_GERMS, null);
+    const saved = loadJson(STORAGE_KEY_GERMS, null, LEGACY_KEY_GERMS);
     return Array.isArray(saved) && saved.length > 0 ? saved : DEFAULT_GERMS;
   });
 

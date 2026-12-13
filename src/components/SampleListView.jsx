@@ -24,6 +24,7 @@ export function SampleListView({
   verdictFilter,
   onFilterChange,
   onSelectSample,
+  onEditSample,
   onCreateSample,
 }) {
   return (
@@ -96,6 +97,7 @@ export function SampleListView({
               germs={germs}
               germsByCode={germsByCode}
               onSelect={onSelectSample}
+              onEdit={onEditSample}
             />
           ))}
         </section>

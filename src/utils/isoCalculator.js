@@ -196,7 +196,7 @@ export function interpretResult(germ, result) {
     title: VERDICT_META.AC.label,
     summary: `La charge en ${germ.label} (${valueText}) atteint ou dépasse la limite de corruption S = 1 000m (${cor.toLocaleString('fr-FR')} UFC/g).`,
     recommendation:
-      'Produit classé aliment corrompu (impropre à la consommation). Mettre en évidence ce dépassement critique dans la synthèse URECO.',
+      'Produit classé aliment corrompu (impropre à la consommation). Mettre en évidence ce dépassement critique dans la synthèse UNERCO.',
     conditionMet: `N ≥ S (≥ ${cor.toLocaleString('fr-FR')} UFC/g)`,
     thresholds,
   };

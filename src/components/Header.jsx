@@ -29,7 +29,7 @@ export function Header({
           )}
           <div className="min-w-0">
             <h1 className="text-sm sm:text-base font-bold text-ink-primary truncate">
-              {activeSample ? `${activeSample.code} · ${activeSample.name}` : 'URECO · Suivi microbiologique'}
+              {activeSample ? `${activeSample.code} · ${activeSample.name}` : 'UNERCO · Suivi microbiologique'}
             </h1>
             <p className="text-[11px] sm:text-xs text-ink-muted truncate">
               {activeSample

@@ -1,5 +1,5 @@
 /**
- * Tokens de couleurs centralisés — URECO / IPCI.
+ * Tokens de couleurs centralisés — UNERCO / IPCI.
  * Palette strictement bicolore :
  *   1. Bleu Pasteur (#0F4C5C) — identité principale, structure, protocoles.
  *   2. Vert Émeraude Labo (#1B7F6B) — accent secondaire, conformité, validations.

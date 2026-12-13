@@ -118,14 +118,14 @@ export function exportSamplesToCsv(samples, germs) {
       .map((row) => row.map(escapeCsvCell).join(';'))
       .join('\r\n');
 
-  triggerDownload(csvContent, 'ureco_chips_abidjan.csv', 'text/csv;charset=utf-8;');
+  triggerDownload(csvContent, 'unerco_chips_abidjan.csv', 'text/csv;charset=utf-8;');
 }
 
 export function exportBackupToJson(samples, germs) {
   const payload = JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
-      unit: 'IPCI — URECO',
+      unit: 'IPCI — UNERCO',
       reference: 'Dr Kouamé N. Désiré — QMTS / QMS / QMA / QMNS / AC',
       germs,
       samples,
@@ -133,7 +133,7 @@ export function exportBackupToJson(samples, germs) {
     null,
     2
   );
-  triggerDownload(payload, 'ureco_sauvegarde.json', 'application/json;charset=utf-8;');
+  triggerDownload(payload, 'unerco_sauvegarde.json', 'application/json;charset=utf-8;');
 }
 
 function triggerDownload(content, filename, mimeType) {
