@@ -1,0 +1,19 @@
+{
+  "name": "URECO · Suivi microbiologique",
+  "short_name": "URECO Lab",
+  "description": "Outil hors-ligne de suivi des 15 échantillons de chips de banane plantain — IPCI / URECO",
+  "lang": "fr",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F7F8",
+  "theme_color": "#0F4C5C",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

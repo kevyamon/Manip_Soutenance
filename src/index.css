@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-surface-canvas text-ink-primary font-sans;
+  }
+
+  input,
+  select,
+  textarea {
+    @apply focus:outline-none focus:ring-2 focus:ring-pasteur-500/30 focus:border-pasteur-600;
+  }
+}
+
+@layer components {
+  .lab-card {
+    @apply bg-surface-card border border-line-subtle rounded-2xl shadow-card transition-shadow duration-200;
+  }
+
+  .lab-card-interactive {
+    @apply lab-card hover:shadow-raised hover:border-line-default;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-pasteur-600 px-4 py-2.5 text-sm font-semibold text-ink-inverted transition-colors hover:bg-pasteur-700 active:bg-pasteur-800 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px];
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-labo-500 px-4 py-2.5 text-sm font-semibold text-ink-inverted transition-colors hover:bg-labo-600 active:bg-labo-700 disabled:opacity-50 disabled:cursor-not-allowed min-h-[44px];
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line-default bg-surface-card px-4 py-2.5 text-sm font-medium text-ink-primary transition-colors hover:bg-surface-muted active:bg-line-subtle min-h-[44px];
+  }
+
+  .input-field {
+    @apply w-full rounded-xl border border-line-default bg-surface-card px-3.5 py-2.5 text-sm text-ink-primary placeholder:text-ink-muted transition-colors min-h-[44px];
+  }
+
+  .field-label {
+    @apply block text-xs font-semibold uppercase tracking-wide text-ink-secondary mb-1.5;
+  }
+}
