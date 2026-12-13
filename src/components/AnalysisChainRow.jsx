@@ -86,8 +86,8 @@ export function AnalysisChainRow({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 items-stretch">
-        {/* Carte 1 : Protocole & Mise en incubation */}
-        <article className="lab-card p-4 sm:p-5 flex flex-col border-t-4 border-t-pasteur-600">
+        {/* Carte 1 : Protocole & Mise en incubation (Teinte X : Bleu Pasteur) */}
+        <article className="lab-card p-4 sm:p-5 flex flex-col border-t-4 border-t-pasteur-600 bg-pasteur-50/60 border-pasteur-200 tap-bounce-card">
           <div className="flex items-center justify-between gap-2 mb-3">
             <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-pasteur-700">
               <FlaskConical className="w-3.5 h-3.5" />
@@ -145,9 +145,9 @@ export function AnalysisChainRow({
           </button>
         </article>
 
-        {/* Carte 2 : Dénombrement / Résultat */}
+        {/* Carte 2 : Dénombrement / Résultat (Teinte Y : Vert Émeraude Labo) */}
         {hasResult ? (
-          <article className="lab-card p-4 sm:p-5 flex flex-col border-t-4 border-t-labo-500">
+          <article className="lab-card p-4 sm:p-5 flex flex-col border-t-4 border-t-labo-500 bg-labo-50/70 border-labo-200 tap-bounce-card">
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-labo-700">
                 <Calculator className="w-3.5 h-3.5" />
@@ -222,9 +222,9 @@ export function AnalysisChainRow({
           </div>
         )}
 
-        {/* Carte 3 : Interprétation & Synthèse */}
+        {/* Carte 3 : Interprétation & Synthèse (Teinte X : Bleu Pasteur) */}
         {hasResult && interpretation ? (
-          <article className="lab-card p-4 sm:p-5 flex flex-col border-t-4 border-t-pasteur-800 bg-pasteur-50/40">
+          <article className="lab-card p-4 sm:p-5 flex flex-col border-t-4 border-t-pasteur-700 bg-pasteur-50/80 border-pasteur-200 tap-bounce-card">
             <div className="flex items-center justify-between gap-2 mb-3">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-pasteur-800">
                 <FileText className="w-3.5 h-3.5" />

@@ -24,16 +24,26 @@ export function StatsStrip({ samples, germsByCode }) {
   return (
     <section aria-label="Synthèse d’avancement" className="lab-card p-4 sm:p-5">
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        {statItems.map((item) => (
-          <div key={item.label} className="rounded-xl bg-surface-subtle border border-line-subtle px-3 py-2.5">
-            <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
-              {item.label}
-            </p>
-            <p className={`mt-1 text-lg sm:text-xl font-bold tabular-nums ${item.accent}`}>
-              {item.value}
-            </p>
-          </div>
-        ))}
+        {statItems.map((item, idx) => {
+          const isLabo = idx % 2 === 1;
+          return (
+            <div
+              key={item.label}
+              className={`rounded-xl border px-3 py-2.5 tap-bounce ${
+                isLabo
+                  ? 'bg-labo-50/70 border-labo-200'
+                  : 'bg-pasteur-50/70 border-pasteur-200'
+              }`}
+            >
+              <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-muted">
+                {item.label}
+              </p>
+              <p className={`mt-1 text-lg sm:text-xl font-bold tabular-nums ${item.accent}`}>
+                {item.value}
+              </p>
+            </div>
+          );
+        })}
       </div>
 
       <div className="mt-4">

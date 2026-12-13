@@ -51,7 +51,7 @@ export function SampleListView({
               key={tab.id}
               type="button"
               onClick={() => onFilterChange(tab.id)}
-              className={`rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors min-h-[38px] ${
+              className={`rounded-xl px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors min-h-[38px] tap-bounce ${
                 verdictFilter === tab.id
                   ? 'bg-pasteur-600 text-ink-inverted'
                   : 'bg-surface-card border border-line-subtle text-ink-secondary hover:bg-surface-muted'
@@ -90,10 +90,11 @@ export function SampleListView({
           aria-label="Liste des échantillons"
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
         >
-          {filteredSamples.map((sample) => (
+          {filteredSamples.map((sample, index) => (
             <SampleCard
               key={sample.id}
               sample={sample}
+              index={index}
               germs={germs}
               germsByCode={germsByCode}
               onSelect={onSelectSample}
