@@ -6,6 +6,7 @@ import { Header } from './components/Header.jsx';
 import { SampleListView } from './components/SampleListView.jsx';
 import { SampleDetailView } from './components/SampleDetailView.jsx';
 import { ExpectedResultsView } from './components/ExpectedResultsView.jsx';
+import { ManipulationView } from './components/ManipulationView.jsx';
 import { SampleFormModal } from './components/SampleFormModal.jsx';
 import { ProtocolFormModal } from './components/ProtocolFormModal.jsx';
 import { ResultFormModal } from './components/ResultFormModal.jsx';
@@ -13,17 +14,19 @@ import { SettingsModal } from './components/SettingsModal.jsx';
 import { ConfirmModal } from './components/ConfirmModal.jsx';
 import { Toast } from './components/Toast.jsx';
 
+function getViewFromHash() {
+  if (window.location.hash === '#resultats-attendus') return 'expected';
+  if (window.location.hash === '#manipulation') return 'manipulation';
+  return 'samples';
+}
+
 export default function App() {
   const store = useLabStore();
-  const [activeView, setActiveView] = useState(() =>
-    window.location.hash === '#resultats-attendus' ? 'expected' : 'samples'
-  );
+  const [activeView, setActiveView] = useState(getViewFromHash);
   const [activeSampleId, setActiveSampleId] = useState(null);
 
   useEffect(() => {
-    const syncFromHash = () => {
-      setActiveView(window.location.hash === '#resultats-attendus' ? 'expected' : 'samples');
-    };
+    const syncFromHash = () => setActiveView(getViewFromHash());
     window.addEventListener('hashchange', syncFromHash);
     return () => window.removeEventListener('hashchange', syncFromHash);
   }, []);
@@ -32,6 +35,8 @@ export default function App() {
     setActiveView(nextView);
     if (nextView === 'expected') {
       window.history.replaceState(null, '', '#resultats-attendus');
+    } else if (nextView === 'manipulation') {
+      window.history.replaceState(null, '', '#manipulation');
     } else if (window.location.hash) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
@@ -139,6 +144,10 @@ export default function App() {
           setActiveSampleId(null);
           navigateView(activeView === 'expected' ? 'samples' : 'expected');
         }}
+        onToggleManipulation={() => {
+          setActiveSampleId(null);
+          navigateView(activeView === 'manipulation' ? 'samples' : 'manipulation');
+        }}
         syncStatus={store.syncStatus}
         onSync={async () => {
           const ok = await store.pullFromCloud();
@@ -163,7 +172,9 @@ export default function App() {
       />
 
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 py-5 sm:py-7 space-y-6">
-        {activeView === 'expected' ? (
+        {activeView === 'manipulation' ? (
+          <ManipulationView />
+        ) : activeView === 'expected' ? (
           <ExpectedResultsView />
         ) : activeSample ? (
           <SampleDetailView
