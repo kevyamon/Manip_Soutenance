@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { X } from 'lucide-react';
 import { getTodayIso, getCurrentTime } from '../utils/formatters.js';
 import { DatePicker } from './DatePicker.jsx';
+import { TimePicker } from './TimePicker.jsx';
+import { SelectModal } from './SelectModal.jsx';
 
 export function ProtocolFormModal({
   open,
@@ -101,22 +103,18 @@ export function ProtocolFormModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="protocol-germ" className="field-label">
-              Germe recherché
-            </label>
-            <select
+            <SelectModal
               id="protocol-germ"
+              label="Germe recherché"
               value={germCode}
-              onChange={(e) => handleSelectGerm(e.target.value)}
               disabled={Boolean(initialAnalysis)}
-              className="input-field disabled:bg-surface-muted disabled:text-ink-secondary"
-            >
-              {availableGerms.map((g) => (
-                <option key={g.code} value={g.code}>
-                  {g.label} ({g.shortLabel}) — {g.normReference}
-                </option>
-              ))}
-            </select>
+              onChange={handleSelectGerm}
+              options={availableGerms.map((g) => ({
+                value: g.code,
+                label: `${g.label} (${g.shortLabel})`,
+                sublabel: `${g.normReference} · ${g.type === 'pathogen' ? 'Plan à 2 classes' : `${g.defaultTemp} °C · Plan à 3 classes`}`,
+              }))}
+            />
             {selectedGerm && (
               <p className="mt-1.5 text-xs text-ink-muted leading-relaxed">
                 {selectedGerm.objective}
@@ -162,18 +160,13 @@ export function ProtocolFormModal({
               onChange={setIncubationDate}
               required
             />
-            <div>
-              <label htmlFor="protocol-time" className="field-label">
-                Heure de mise en étuve
-              </label>
-              <input
-                id="protocol-time"
-                type="time"
-                value={incubationTime}
-                onChange={(e) => setIncubationTime(e.target.value)}
-                className="input-field tabular-nums"
-              />
-            </div>
+            <TimePicker
+              id="protocol-time"
+              label="Heure de mise en étuve"
+              value={incubationTime}
+              onChange={setIncubationTime}
+              required
+            />
           </div>
 
           <div>

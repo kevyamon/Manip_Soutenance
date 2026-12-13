@@ -5,6 +5,7 @@ import { getTodayIso, getCurrentTime } from '../utils/formatters.js';
 import { VerdictBadge } from './Badge.jsx';
 import { IsoCountSection } from './IsoCountSection.jsx';
 import { DatePicker } from './DatePicker.jsx';
+import { TimePicker } from './TimePicker.jsx';
 
 export function ResultFormModal({ open, germ, analysis, onSave, onClose }) {
   const isPathogen = germ?.type === 'pathogen';
@@ -133,19 +134,13 @@ export function ResultFormModal({ open, germ, analysis, onSave, onClose }) {
               onChange={setReadingDate}
               required
             />
-            <div>
-              <label htmlFor="reading-time" className="field-label">
-                Heure de lecture
-              </label>
-              <input
-                id="reading-time"
-                type="time"
-                value={readingTime}
-                onChange={(e) => setReadingTime(e.target.value)}
-                className="input-field tabular-nums"
-                required
-              />
-            </div>
+            <TimePicker
+              id="reading-time"
+              label="Heure de lecture"
+              value={readingTime}
+              onChange={setReadingTime}
+              required
+            />
           </div>
 
           <div>

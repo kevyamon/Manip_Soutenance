@@ -5,6 +5,7 @@ import { exportSamplesToCsv, exportBackupToJson } from './utils/exportData.js';
 import { Header } from './components/Header.jsx';
 import { SampleListView } from './components/SampleListView.jsx';
 import { SampleDetailView } from './components/SampleDetailView.jsx';
+import { ExpectedResultsView } from './components/ExpectedResultsView.jsx';
 import { SampleFormModal } from './components/SampleFormModal.jsx';
 import { ProtocolFormModal } from './components/ProtocolFormModal.jsx';
 import { ResultFormModal } from './components/ResultFormModal.jsx';
@@ -14,6 +15,7 @@ import { Toast } from './components/Toast.jsx';
 
 export default function App() {
   const store = useLabStore();
+  const [activeView, setActiveView] = useState('samples');
   const [activeSampleId, setActiveSampleId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [verdictFilter, setVerdictFilter] = useState('all');
@@ -113,6 +115,11 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-surface-canvas">
       <Header
         activeSample={activeSample}
+        activeView={activeView}
+        onToggleExpected={() => {
+          setActiveSampleId(null);
+          setActiveView((prev) => (prev === 'expected' ? 'samples' : 'expected'));
+        }}
         syncStatus={store.syncStatus}
         onSync={async () => {
           const ok = await store.pullFromCloud();
@@ -123,7 +130,10 @@ export default function App() {
             ok ? 'success' : 'info'
           );
         }}
-        onBack={() => setActiveSampleId(null)}
+        onBack={() => {
+          setActiveSampleId(null);
+          setActiveView('samples');
+        }}
         onOpenNewSample={() => setSampleModalState({ open: true, sample: null })}
         onOpenSettings={() => setSettingsOpen(true)}
         onExportCsv={() => {
@@ -134,7 +144,9 @@ export default function App() {
       />
 
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 py-5 sm:py-7 space-y-6">
-        {activeSample ? (
+        {activeView === 'expected' ? (
+          <ExpectedResultsView />
+        ) : activeSample ? (
           <SampleDetailView
             sample={activeSample}
             germs={store.germs}

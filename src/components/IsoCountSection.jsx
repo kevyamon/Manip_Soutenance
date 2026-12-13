@@ -2,6 +2,7 @@ import React from 'react';
 import { Calculator } from 'lucide-react';
 import { DILUTION_PRESETS } from '../constants/microbiology.js';
 import { formatUfc } from '../utils/formatters.js';
+import { SelectModal } from './SelectModal.jsx';
 
 export function IsoCountSection({
   mode,
@@ -54,23 +55,16 @@ export function IsoCountSection({
       {mode === 'colonies' ? (
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="result-dilution" className="field-label">
-                Dilution principale (d)
-              </label>
-              <select
-                id="result-dilution"
-                value={dilution}
-                onChange={(e) => setDilution(Number(e.target.value))}
-                className="input-field font-mono"
-              >
-                {DILUTION_PRESETS.map((preset) => (
-                  <option key={preset.value} value={preset.value}>
-                    {preset.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SelectModal
+              id="result-dilution"
+              label="Dilution principale (d)"
+              value={dilution}
+              onChange={(val) => setDilution(Number(val))}
+              options={DILUTION_PRESETS.map((preset) => ({
+                value: preset.value,
+                label: preset.label,
+              }))}
+            />
             <div>
               <label htmlFor="result-volume" className="field-label">
                 Volume ensemencé V (mL)

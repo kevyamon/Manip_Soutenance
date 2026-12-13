@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import { COMMUNES_ABIDJAN } from '../constants/microbiology.js';
 import { getTodayIso } from '../utils/formatters.js';
 import { DatePicker } from './DatePicker.jsx';
+import { SelectModal } from './SelectModal.jsx';
 
 export function SampleFormModal({ open, initialSample, nextCodeHint, onSave, onClose }) {
   const [code, setCode] = useState('');
@@ -119,23 +120,16 @@ export function SampleFormModal({ open, initialSample, nextCodeHint, onSave, onC
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label htmlFor="sample-commune" className="field-label">
-                Commune (Abidjan) *
-              </label>
-              <select
-                id="sample-commune"
-                value={commune}
-                onChange={(e) => setCommune(e.target.value)}
-                className="input-field"
-              >
-                {COMMUNES_ABIDJAN.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <SelectModal
+              id="sample-commune"
+              label="Commune (Abidjan) *"
+              value={commune}
+              onChange={setCommune}
+              options={COMMUNES_ABIDJAN.map((item) => ({
+                value: item,
+                label: item,
+              }))}
+            />
             <div>
               <label htmlFor="sample-neighborhood" className="field-label">
                 Quartier / lieu précis
