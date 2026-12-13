@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useLabStore } from './hooks/useLabStore.js';
 import { computeSampleOverallVerdict } from './utils/isoCalculator.js';
 import { exportSamplesToCsv, exportBackupToJson } from './utils/exportData.js';
@@ -15,8 +15,27 @@ import { Toast } from './components/Toast.jsx';
 
 export default function App() {
   const store = useLabStore();
-  const [activeView, setActiveView] = useState('samples');
+  const [activeView, setActiveView] = useState(() =>
+    window.location.hash === '#resultats-attendus' ? 'expected' : 'samples'
+  );
   const [activeSampleId, setActiveSampleId] = useState(null);
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      setActiveView(window.location.hash === '#resultats-attendus' ? 'expected' : 'samples');
+    };
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
+
+  const navigateView = (nextView) => {
+    setActiveView(nextView);
+    if (nextView === 'expected') {
+      window.history.replaceState(null, '', '#resultats-attendus');
+    } else if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  };
   const [searchQuery, setSearchQuery] = useState('');
   const [verdictFilter, setVerdictFilter] = useState('all');
 
@@ -118,7 +137,7 @@ export default function App() {
         activeView={activeView}
         onToggleExpected={() => {
           setActiveSampleId(null);
-          setActiveView((prev) => (prev === 'expected' ? 'samples' : 'expected'));
+          navigateView(activeView === 'expected' ? 'samples' : 'expected');
         }}
         syncStatus={store.syncStatus}
         onSync={async () => {
@@ -132,7 +151,7 @@ export default function App() {
         }}
         onBack={() => {
           setActiveSampleId(null);
-          setActiveView('samples');
+          navigateView('samples');
         }}
         onOpenNewSample={() => setSampleModalState({ open: true, sample: null })}
         onOpenSettings={() => setSettingsOpen(true)}

@@ -1,5 +1,14 @@
+import ctVrblImg from '../assets/plates/ct-vrbl.jpg';
+import cthVrblImg from '../assets/plates/cth-vrbl.jpg';
+import asrTscImg from '../assets/plates/asr-tsc.jpg';
+import asrTubesImg from '../assets/plates/asr-tubes.jpg';
+import salmHektoenImg from '../assets/plates/salm-hektoen.jpg';
+import salmSsImg from '../assets/plates/salm-ss.jpg';
+
 /**
  * Référentiel visuel et pratique des résultats attendus pour les 4 germes recherchés.
+ * Les images sont importées statiquement via Vite (src/assets/plates/) pour garantir
+ * un chargement instantané et permanent sans dépendre d'URL externes ni des rewrites SPA.
  * Source : Dr KOUAME N. Désiré — Méthodologie d'analyse microbiologique
  * (ISO 4832, ISO 15213, ISO 6579).
  */
@@ -13,9 +22,11 @@ export const EXPECTED_RESULTS = [
     medium: 'Gélose VRBL (lactosée, biliée au cristal violet et au rouge neutre)',
     seeding: 'Incorporation dans la masse (1 mL) + 2ᵉ couche de recouvrement VRBL (semi-anaérobiose).',
     incubation: '30 °C (ou 37 °C) pendant 24 h à 48 h.',
+    galleryTitle: 'Aspect attendu sur boîte de Petri',
     images: [
       {
-        src: '/plates/ct-vrbl.jpg',
+        src: ctVrblImg,
+        badge: 'VRBL · 30 °C',
         caption: 'Boîte VRBL (30 °C) : colonies rouge-pourpre à violacées ≥ 0,5 mm entourées d’un halo de précipitation.',
       },
     ],
@@ -53,9 +64,11 @@ export const EXPECTED_RESULTS = [
     medium: 'Gélose VRBL (double couche, incubation sélective à 44 °C)',
     seeding: 'Incorporation dans la masse (1 mL) + 2ᵉ couche de recouvrement VRBL.',
     incubation: '44 °C pendant 24 h (strictement régulée).',
+    galleryTitle: 'Aspect attendu sur boîte de Petri',
     images: [
       {
-        src: '/plates/cth-vrbl.jpg',
+        src: cthVrblImg,
+        badge: 'VRBL · 44 °C',
         caption: 'Boîte VRBL (44 °C) : colonies violet foncé bien isolées avec halo net, témoignant d’une contamination fécale récente.',
       },
     ],
@@ -92,17 +105,24 @@ export const EXPECTED_RESULTS = [
     medium: 'Gélose TSN (Tryptone Sulfite Néomycine) ou TSC (Tryptose Sulfite Cyclosérine)',
     seeding: 'Incorporation en profondeur (1 mL) en gélose maintenue en surfusion, refroidissement rapide.',
     incubation: '46 °C pendant 24 h à 48 h (tubes) ou 37 °C pendant 24 h (boîtes en anaérobiose).',
+    galleryTitle: 'Aspects attendus : culture en tubes & boîte de Petri',
     images: [
       {
-        src: '/plates/asr-tsc.jpg',
-        caption: 'Gélose TSN / TSC : colonies noires brillantes caractéristiques entourées d’un halo noir de sulfure de fer.',
+        src: asrTubesImg,
+        badge: 'Tubes TSN · 46 °C',
+        caption: 'Culture en tubes TSN : à gauche, tube témoin négatif (gélose claire). À droite, tube positif avec colonies noires brillantes et précipité noir de sulfure de fer.',
+      },
+      {
+        src: asrTscImg,
+        badge: 'Boîte TSC / TSN',
+        caption: 'Gélose TSC / TSN en boîte : colonies noires brillantes entourées d’un halo noir de sulfure de fer (vs rares colonies pâles non caractéristiques).',
       },
     ],
     colonyVisuals: [
       'Couleur : noir franc à noir brillant (réduction du sulfite en sulfure de fer).',
       'Halo : auréole noire diffuse entourant chaque colonie typique.',
-      'Sur TSC + jaune d’œuf : colonies noires pouvant présenter un halo opaque (activité lécithinase).',
-      'Localisation : toujours situées en profondeur dans la gélose (anaérobiose).',
+      'En tube TSN : colonies noires en suspension dans la colonne de gélose (tube clair si négatif).',
+      'Sur boîte TSC + jaune d’œuf : colonies noires pouvant présenter un halo opaque (activité lécithinase).',
     ],
     countingMethod: [
       'Compter les colonies noires brillantes entre 15 et 150 colonies.',
@@ -131,13 +151,16 @@ export const EXPECTED_RESULTS = [
     medium: 'EPT (37 °C, 18 h) → RV10S (44 °C) → Isolement sur Hektoen et/ou SS (37 °C, 24 h)',
     seeding: 'Pré-enrichissement puis enrichissement sélectif, isolement par stries à l’öse sur gélose sélective.',
     incubation: '37 °C pendant 24 h pour les boîtes Hektoen et SS.',
+    galleryTitle: 'Aspects attendus sur Hektoen & SS',
     images: [
       {
-        src: '/plates/salm-hektoen.jpg',
+        src: salmHektoenImg,
+        badge: 'Gélose Hektoen',
         caption: 'Gélose Hektoen : Salmonella forme des colonies vertes/bleu-vert à centre noir (H₂S+). Les colonies jaune-saumon sont des faux positifs (lactose+).',
       },
       {
-        src: '/plates/salm-ss.jpg',
+        src: salmSsImg,
+        badge: 'Gélose SS',
         caption: 'Gélose SS : Salmonella forme des colonies incolores/transparentes à centre noir (H₂S+). Les colonies roses/rouges sont des faux positifs (lactose+).',
       },
     ],

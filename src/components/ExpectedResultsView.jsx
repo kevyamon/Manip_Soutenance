@@ -96,10 +96,10 @@ export function ExpectedResultsView() {
         </dl>
       </section>
 
-      {/* Illustrations réalistes des boîtes de Petri */}
+      {/* Illustrations réalistes des boîtes de Petri et tubes */}
       <section className="space-y-3">
         <h4 className="text-sm font-bold uppercase tracking-wide text-ink-secondary px-1">
-          Aspect attendu sur boîte de Petri
+          {current.galleryTitle || 'Aspect attendu sur boîte de Petri'}
         </h4>
         <div
           className={`grid grid-cols-1 ${
@@ -114,14 +114,21 @@ export function ExpectedResultsView() {
               <button
                 type="button"
                 onClick={() => setZoomImage(img)}
-                className="group relative block w-full overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-pasteur-600 tap-bounce-card"
+                className="group relative block w-full overflow-hidden bg-surface-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-pasteur-600 tap-bounce-card"
                 aria-label={`Agrandir : ${img.caption}`}
               >
                 <img
                   src={img.src}
                   alt={img.caption}
+                  loading="eager"
+                  decoding="async"
                   className="w-full aspect-[4/3] object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                 />
+                {img.badge && (
+                  <span className="absolute top-3 left-3 rounded-lg bg-pasteur-600/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-ink-inverted backdrop-blur">
+                    {img.badge}
+                  </span>
+                )}
                 <span className="absolute bottom-3 right-3 inline-flex items-center gap-1 rounded-xl bg-pasteur-900/80 px-2.5 py-1.5 text-[11px] font-semibold text-ink-inverted backdrop-blur">
                   <ZoomIn className="w-3.5 h-3.5" />
                   Agrandir
