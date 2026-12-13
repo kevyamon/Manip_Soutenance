@@ -17,7 +17,7 @@ export const COMMUNES_ABIDJAN = [
 ];
 
 /**
- * Paramètres microbiologiques suivis à l'UNERCO (IPCI) pour les chips de banane plantain.
+ * Paramètres microbiologiques suivis dans BioTrack-By Kevy pour les chips de banane plantain.
  * Références issues de : Dr KOUAME N. Désiré, Méthodologie d'analyse microbiologique
  * (ISO 4832, ISO 15213, ISO 6579, plan à 3 classes en milieu solide :
  *  Sat = 3m, M = 10m, S = 1 000m ; plan à 2 classes pour Salmonella dans 25 g).

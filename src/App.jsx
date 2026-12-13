@@ -165,7 +165,7 @@ export default function App() {
 
       <footer className="border-t border-line-subtle bg-surface-card py-4 mt-8">
         <p className="mx-auto max-w-6xl px-4 sm:px-6 text-center text-[11px] text-ink-muted">
-          Institut Pasteur de Côte d’Ivoire (IPCI) · Unité UNERCO — Outil de suivi microbiologique hors-ligne
+          © {new Date().getFullYear()} BioTrack-By Kevy · Tous droits réservés — Suivi microbiologique personnel
         </p>
       </footer>
 

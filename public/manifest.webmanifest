@@ -1,7 +1,7 @@
 {
-  "name": "UNERCO · Suivi microbiologique",
-  "short_name": "UNERCO Lab",
-  "description": "Outil hors-ligne de suivi des 15 échantillons de chips de banane plantain — IPCI / UNERCO",
+  "name": "BioTrack-By Kevy",
+  "short_name": "BioTrack",
+  "description": "Outil personnel hors-ligne de suivi microbiologique des échantillons de chips de banane plantain",
   "lang": "fr",
   "start_url": "/",
   "display": "standalone",

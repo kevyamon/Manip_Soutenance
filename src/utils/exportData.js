@@ -118,14 +118,14 @@ export function exportSamplesToCsv(samples, germs) {
       .map((row) => row.map(escapeCsvCell).join(';'))
       .join('\r\n');
 
-  triggerDownload(csvContent, 'unerco_chips_abidjan.csv', 'text/csv;charset=utf-8;');
+  triggerDownload(csvContent, 'biotrack_kevy_chips_abidjan.csv', 'text/csv;charset=utf-8;');
 }
 
 export function exportBackupToJson(samples, germs) {
   const payload = JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
-      unit: 'IPCI — UNERCO',
+      app: 'BioTrack-By Kevy',
       reference: 'Dr Kouamé N. Désiré — QMTS / QMS / QMA / QMNS / AC',
       germs,
       samples,
@@ -133,7 +133,7 @@ export function exportBackupToJson(samples, germs) {
     null,
     2
   );
-  triggerDownload(payload, 'unerco_sauvegarde.json', 'application/json;charset=utf-8;');
+  triggerDownload(payload, 'biotrack_kevy_sauvegarde.json', 'application/json;charset=utf-8;');
 }
 
 function triggerDownload(content, filename, mimeType) {

@@ -51,12 +51,12 @@ export function Header({
             <h1 className="text-sm sm:text-base font-bold text-ink-primary truncate">
               {activeSample
                 ? `${activeSample.code} · ${activeSample.name}`
-                : 'UNERCO · Suivi microbiologique'}
+                : 'BioTrack-By Kevy'}
             </h1>
             <p className="text-[11px] sm:text-xs text-ink-muted truncate">
               {activeSample
                 ? `${activeSample.commune}${activeSample.neighborhood ? `, ${activeSample.neighborhood}` : ''}`
-                : 'IPCI · Chips de banane plantain à Abidjan'}
+                : 'Suivi microbiologique · Chips de banane plantain'}
             </p>
           </div>
         </div>

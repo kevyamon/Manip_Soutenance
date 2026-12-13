@@ -1,4 +1,4 @@
-const CACHE_NAME = 'unerco-lab-v2';
+const CACHE_NAME = 'biotrack-kevy-v3';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg'];
 
 self.addEventListener('install', (event) => {

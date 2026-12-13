@@ -1,9 +1,9 @@
 {
-  "name": "unerco-suivi-chips",
+  "name": "biotrack-by-kevy",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Application PWA de suivi microbiologique des échantillons de chips de banane plantain — IPCI / UNERCO",
+  "description": "BioTrack-By Kevy — Application PWA personnelle de suivi microbiologique des chips de banane plantain",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
